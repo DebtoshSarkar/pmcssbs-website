@@ -1,6 +1,5 @@
 <script>
-	import { locale, t } from '#lib/data/translations.js';
-	import { cart, getCartCount } from '#lib/stores/index.svelte.js';
+	import { locale, t, cart, getCartCount } from '#lib/stores/index.svelte.js';
 	import { PRODUCTS } from '#lib/data/products.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -35,13 +34,13 @@
 					<div class="w-16 h-16 rounded-2xl bg-green-50 flex items-center justify-center text-3xl mb-4 group-hover:rotate-12 transition-transform">
 						{product.emoji}
 					</div>
-					<h3 class="text-lg font-bold text-deep mb-2">{product.title[locale] || product.title.bn}</h3>
+					<h3 class="text-lg font-bold text-deep mb-2">{product.title[locale.value] || product.title.bn}</h3>
 					<p class="text-sm text-muted mb-4 flex-1">
-						{product.description[locale] || product.description.bn}
+						{product.description[locale.value] || product.description.bn}
 					</p>
 					<div class="flex items-center justify-between">
-						<Badge variant="gold" size="sm">{locale === 'bn' ? t('contactUs') : 'Contact for price'}</Badge>
-						<Button variant="outline" size="sm" onclick={() => { event.stopPropagation(); addToCart(product.title[locale] || product.title.bn) }}>
+						<Badge variant="gold" size="sm">{locale.value === 'bn' ? t('contactUs') : 'Contact for price'}</Badge>
+						<Button variant="outline" size="sm" onclick={() => { event.stopPropagation(); addToCart(product.title[locale.value] || product.title.bn) }}>
 							{t('btnAddToCart')}
 						</Button>
 					</div>

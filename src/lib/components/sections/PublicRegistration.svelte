@@ -1,6 +1,6 @@
 <script>
-	import { locale, t, generateApplicationNo } from '#lib/data/translations.js';
-	import { generalApplications as appStore } from '#lib/stores/index.svelte.js';
+	import { generateApplicationNo } from '#lib/data/translations.js';
+	import { locale, t, generalApplications as appStore } from '#lib/stores/index.svelte.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -23,7 +23,7 @@
 		e.preventDefault();
 		const fd = new FormData(e.currentTarget);
 		const data = Object.fromEntries(fd);
-		data.created = new Date().toLocaleString(locale === 'bn' ? 'bn-BD' : locale === 'hi' ? 'hi-IN' : 'en-IN');
+		data.created = new Date().toLocaleString(locale.value === 'bn' ? 'bn-BD' : locale.value === 'hi' ? 'hi-IN' : 'en-IN');
 		data.applicationNo = generateApplicationNo('PCMS');
 		data.status = 'Pending';
 

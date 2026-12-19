@@ -1,5 +1,5 @@
 <script>
-	import { locale, t } from '#lib/data/translations.js';
+	import { locale, t } from '#lib/stores/index.svelte.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import { fade } from 'svelte/transition';

@@ -1,12 +1,19 @@
 <script>
-	import { t, LANGUAGE_LABELS, LOCALES } from '#lib/data/translations.js';
-	import { locale, setLocale } from '#lib/stores/index.svelte.js';
+	import { LANGUAGE_LABELS, LOCALES } from '#lib/data/translations.js';
+	import { locale, setLocale, t } from '#lib/stores/index.svelte.js';
 	import Button from '#lib/components/ui/Button.svelte';
 
 	let { class: className = '' } = $props();
 
 	function handleLanguageChange(e) {
 		setLocale(e.target.value);
+	}
+
+	function handleNavigation(e) {
+		const target = e.currentTarget.value;
+		if (target) {
+			window.location.href = target;
+		}
 	}
 
 	const navItems = [
@@ -19,7 +26,8 @@
 		{ id: 'departments', key: 'navDepartments' },
 		{ id: 'public-registration', key: 'navPublicReg' },
 		{ id: 'eye-registration', key: 'navEyeReg' },
-		{ id: 'staff-portal', key: 'navStaff' },
+		{ id: 'staff-login', key: 'staffLogin', href: '/staff-login' },
+		{ id: 'daily-report', key: 'dailyReport', href: '/daily-report' },
 		{ id: 'head-office', key: 'navHeadOffice' },
 		{ id: 'contact', key: 'navContact' }
 	];
@@ -38,13 +46,17 @@
 				</div>
 			</div>
 
-			<nav class="hidden md:flex flex-1 items-center justify-center gap-2 md:gap-4 overflow-x-auto pb-1">
-				{#each navItems as item}
-					<a
-						href="#{item.id}"
-						class="px-3 py-2 rounded-lg text-sm font-medium text-ink-700 hover:bg-green-50 hover:text-green-700 transition-colors whitespace-nowrap"
-					>{t(item.key)}</a>
-				{/each}
+			<nav class="hidden md:flex flex-1 items-center justify-center pb-1">
+				<select
+					onchange={handleNavigation}
+					class="w-full max-w-xs rounded-xl border border-line bg-white text-ink px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-green-500 outline-none"
+					aria-label={t('navMenu')}
+				>
+					<option value="" selected disabled>{t('navMenu')}</option>
+					{#each navItems as item}
+						<option value={item.href ?? `#${item.id}`}>{t(item.key)}</option>
+					{/each}
+				</select>
 			</nav>
 
 			<div class="flex items-center gap-3">
@@ -74,7 +86,7 @@
 		<div class="md:hidden flex justify-center gap-2 py-2 overflow-x-auto pb-2">
 			{#each navItems as item}
 				<a
-					href="#{item.id}"
+					href={item.href ?? `#${item.id}`}
 					class="px-3 py-1.5 rounded-lg text-xs font-medium text-ink-700 hover:bg-green-50 hover:text-green-700 transition-colors whitespace-nowrap border border-line"
 				>{t(item.key)}</a>
 			{/each}

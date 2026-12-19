@@ -1,5 +1,5 @@
 <script>
-	import { locale, t } from '#lib/data/translations.js';
+	import { locale, t } from '#lib/stores/index.svelte.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 </script>

@@ -1,5 +1,5 @@
 <script>
-	import { locale, t } from '#lib/data/translations.js';
+	import { locale, t } from '#lib/stores/index.svelte.js';
 	import { DEPARTMENTS } from '#lib/data/departments.js';
 	import Card from '#lib/components/ui/Card.svelte';
 </script>
@@ -17,9 +17,9 @@
 					<div class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl mb-4 group-hover:rotate-6 transition-transform">
 						{dept.emoji}
 					</div>
-					<h3 class="text-lg font-bold text-deep mb-3">{dept.title[locale] || dept.title.bn}</h3>
+					<h3 class="text-lg font-bold text-deep mb-3">{dept.title[locale.value] || dept.title.bn}</h3>
 					<p class="text-sm text-muted leading-relaxed flex-1">
-						{dept.text[locale] || dept.text.bn}
+						{dept.text[locale.value] || dept.text.bn}
 					</p>
 				</Card>
 			{/each}

@@ -24,10 +24,10 @@
 	/>
 </svelte:head>
 
-<body class="bg-amber-50 text-ink min-h-screen font-sans antialiased selection:bg-green-200 selection:text-green-900">
+<div class="bg-amber-50 text-ink min-h-screen font-sans antialiased selection:bg-green-200 selection:text-green-900">
 	<Header />
 	<main>{@render children()}</main>
 	<Footer />
-</body>
+</div>
 
 

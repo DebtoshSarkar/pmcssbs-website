@@ -1,6 +1,6 @@
 <script>
-	import { locale, t, generateApplicationNo } from '#lib/data/translations.js';
-	import { admissions } from '#lib/stores/index.svelte.js';
+	import { generateApplicationNo } from '#lib/data/translations.js';
+	import { locale, t, admissions } from '#lib/stores/index.svelte.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
