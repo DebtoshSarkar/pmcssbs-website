@@ -1,3 +1,66 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+@theme {
+	--color-ink: #20332a;
+	--color-ink-50: #f0f5f1;
+	--color-ink-100: #e4eef2;
+	--color-ink-800: #1a2a22;
+	--color-deep: #104a32;
+	--color-green: #176b45;
+	--color-line: #e3eae5;
+	--color-muted: #65756c;
+	--color-cream: #fffaf0;
+	--color-amber-50: #fffbeb;
+	--color-amber-100: #fef3c7;
+	--color-amber-500: #e5a52b;
+	--color-amber-800: #7c3c0e;
+	--color-amber-900: #5b340a;
+	--font-bengali: 'Noto Sans Bengali', 'Noto Sans', system-ui, sans-serif;
+}
+
+/* Ensure Bengali text uses Bengali font */
+[lang="bn"],
+:lang(bn) {
+	font-family: var(--font-bengali);
+}
+
+/* Smooth scroll behavior */
+html {
+	scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+::-webkit-scrollbar-track {
+	background: #f1f5f1;
+}
+::-webkit-scrollbar-thumb {
+	background: #c9d8cd;
+	border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: #a8c3ad;
+}
+
+/* Focus styles */
+:focus-visible {
+	outline: 2px solid #176b45;
+	outline-offset: 2px;
+}
+
+/* Print adjustments */
+@media print {
+	body {
+		background: white !important;
+	}
+	header,
+	footer,
+	.no-print {
+		display: none !important;
+	}
+}

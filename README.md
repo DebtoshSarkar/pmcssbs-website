@@ -1,56 +1,69 @@
-# sv
+# PM CSSBS Website — Svelte 5 Recreation
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A modern, responsive recreation of the **পতন্ডা মঙ্গল চণ্ডী সেবা ও শিক্ষা বিকাশ সমিতি** (Patanda Mangal Chandi Seva O Siksha Bikash Samiti) website, rebuilt with **Svelte 5 (runes)**, **SvelteKit**, and **Tailwind CSS v4**.
 
-## Creating a project
+## Features
 
-If you're seeing this, you've probably already done this step. Congrats!
+- **Fully responsive** design with a green/gold/cream theme matching the original
+- **Bengali-first** with English and Hindi translations (i18n via `src/lib/data/translations.js`)
+- **All original sections**:
+  - Home / Hero
+  - About — education, gaushala, organic agriculture
+  - School (Jyotsna Smriti Siksha Bikash Mandir) info
+  - Online admission application form
+  - School management admin panel (students, attendance, fees, marks, notices)
+  - Online shop with product catalog & cart
+  - Gaushala & self-reliance initiatives
+  - 7 management departments
+  - Public registration with pending approval workflow
+  - Eye camp patient registration with consent
+  - Staff login & daily report portal
+  - Head Office review dashboard with approve/reject
+  - Contact page
+- **Svelte 5 runes** (`$state`, `$derived`, `$effect`) for reactive state with localStorage persistence
+- Smooth transitions & crossfades via `svelte/transition`
+- Accessible form inputs, focus styles, and print-friendly layout
+- Noto Sans Bengali + Noto Sans web fonts
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Tech Stack
 
-To recreate this project with the same configuration:
+- [Svelte](https://svelte.dev) 5 (runes mode)
+- [SvelteKit](https://kit.svelte.dev) with adapter-auto
+- [Tailwind CSS](https://tailwindcss.com) v4
+- [Vite](https://vitejs.dev)
 
-```sh
-# recreate this project
-npx sv@1.11.0 create --template minimal --types jsdoc --add prettier eslint vitest="usages:unit,component" tailwindcss="plugins:typography,forms" devtools="plugins:rolldown,vite,vitest" sveltekit-adapter="adapter:auto" drizzle="database:sqlite+sqlite:libsql" --install npm pmcssbs-website
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Getting Started
 
 ```sh
+# Install dependencies
+npm install
+
+# Start dev server
 npm run dev
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
+# Build for production
 npm run build
+
+# Preview production build
+npm run preview
 ```
 
-You can preview the production build with `npm run preview`.
+## Project Structure
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```
+src/
+├── lib/
+│   ├── data/               # translations, departments, products
+│   ├── stores/             # Svelte 5 $state stores with localStorage sync
+│   ├── components/
+│   │   ├── ui/             # Button, Input, Card, Badge, SectionHeader
+│   │   ├── layout/         # Header, Footer
+│   │   └── sections/       # All page sections (Hero, About, School, etc.)
+├── routes/
+│   ├── +layout.svelte      # Root layout with Header + Footer + fonts
+│   ├── +page.svelte        # Main page assembling all sections
+│   └── layout.css          # Tailwind imports + theme variables
+└── app.html                # HTML shell (lang="bn")
+```
+
+> ⚠️ **Demo note**: Data is stored in the browser's `localStorage` only (no backend). This is a frontend recreation — for production use, add a secure backend, HTTPS, password hashing, OTP, role-based permissions, and encrypted data handling as described in the original prototype's README.
