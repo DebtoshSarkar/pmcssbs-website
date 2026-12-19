@@ -1,11 +1,25 @@
+
 import { defineConfig } from 'drizzle-kit';
 
-if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
+const databaseUrl =
+    process.env.TURSO_DATABASE_URL ||
+    process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+    throw new Error(
+        'Neither DATABASE_URL nor TURSO_DATABASE_URL is set'
+    );
+}
 
 export default defineConfig({
-	schema: './src/lib/server/db/schema.js',
-	dialect: 'sqlite',
-	dbCredentials: { url: process.env.DATABASE_URL },
-	verbose: true,
-	strict: true
+    schema: './src/lib/server/db/schema.js',
+    dialect: 'sqlite',
+    dbCredentials: {
+        url: databaseUrl,
+        authToken:
+            process.env.TURSO_AUTH_TOKEN ||
+            process.env.DATABASE_AUTH_TOKEN
+    },
+    verbose: true,
+    strict: true
 });
