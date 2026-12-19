@@ -6,7 +6,7 @@ export const LOCALES = ['bn', 'en', 'hi'];
 
 export const DEFAULT_LOCALE = 'bn';
 
-export { locale, generateApplicationNo } from '#lib/stores/index.svelte.js';
+export const locale = DEFAULT_LOCALE;
 
 export const LANGUAGE_LABELS = {
 	bn: 'বাংলা',
