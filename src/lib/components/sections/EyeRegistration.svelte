@@ -48,8 +48,8 @@
 				<Input label={t('labelPatientPhone')} type="tel" name="phone" required />
 				<Input label={t('labelVillage')} name="address" required />
 				<div class="md:col-span-2">
-					<label class="block text-sm font-semibold text-ink-800 mb-1.5">{t('labelEyeConcern')}</label>
-					<select name="concern" class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
+					<label for="concern" class="block text-sm font-semibold text-ink-800 mb-1.5">{t('labelEyeConcern')}</label>
+					<select id="concern" name="concern" class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
 						{#each concerns as c}
 							<option value={c}>{c}</option>
 						{/each}
@@ -60,13 +60,14 @@
 				</div>
 				<div class="md:col-span-2 flex items-start gap-3">
 					<input
+						id="consent"
 						type="checkbox"
 						name="consent"
 						required
 						bind:checked={consent}
 						class="w-4 h-4 text-green-600 rounded border-green-300 focus:ring-green-500 mt-0.5"
 					>
-					<label class="text-sm text-muted leading-relaxed cursor-pointer">
+					<label for="consent" class="text-sm text-muted leading-relaxed cursor-pointer">
 						{t('labelConsent')}
 					</label>
 				</div>

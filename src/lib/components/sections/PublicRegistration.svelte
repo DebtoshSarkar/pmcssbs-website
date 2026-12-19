@@ -52,16 +52,16 @@
 				<Input label={t('labelApplicantName')} name="name" required />
 				<Input label={t('labelApplicantPhone')} type="tel" name="phone" required />
 				<div class="md:col-span-2">
-					<label class="block text-sm font-semibold text-ink-800 mb-1.5">{t('labelDepartment')}</label>
-					<select name="department" required class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
+					<label for="department" class="block text-sm font-semibold text-ink-800 mb-1.5">{t('labelDepartment')}</label>
+					<select id="department" name="department" required class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
 						{#each departments as dept}
 							<option value={dept.value}>{dept.label}</option>
 						{/each}
 					</select>
 				</div>
 				<div class="md:col-span-2">
-					<label class="block text-sm font-semibold text-ink-800 mb-1.5">{t('labelSubmittedBy')}</label>
-					<select name="submittedBy" class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
+					<label for="submittedBy" class="block text-sm font-semibold text-ink-800 mb-1.5">{t('labelSubmittedBy')}</label>
+					<select id="submittedBy" name="submittedBy" class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
 						<option value={t('optSelf')}>{t('optSelf')}</option>
 						<option value={t('optStaff')}>{t('optStaff')}</option>
 					</select>

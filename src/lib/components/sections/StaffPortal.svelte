@@ -66,8 +66,8 @@
 				<form onsubmit={handleReport} class="space-y-3">
 					<Input label={t('labelEmployeeId')} name="employeeId" required />
 					<div class="space-y-1">
-						<label class="block text-xs font-semibold text-ink-800">{t('labelDepartment')}</label>
-						<select name="department" required class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2 text-sm focus:ring-2 focus:ring-green-500">
+						<label for="department" class="block text-xs font-semibold text-ink-800">{t('labelDepartment')}</label>
+						<select id="department" name="department" required class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2 text-sm focus:ring-2 focus:ring-green-500">
 							{#each departments as d}
 								<option value={d}>{d}</option>
 							{/each}
