@@ -7,6 +7,9 @@
 	let { data, form } = $props();
 
 	let tab = $state(data.canManageApplications ? 'admissions' : 'reports');
+	let editDialog = $state();
+	let editingUser = $state(null);
+	let contextMenu = $state({ open: false, x: 0, y: 0, user: null });
 	const tabs = $derived([
 		{ id: 'account', label: 'My Account' },
 		...(data.canManageApplications
@@ -34,7 +37,36 @@
 		if (['rejected', 'cancelled'].includes(s)) return 'bg-red-100 text-red-800 border-red-200';
 		return 'bg-amber-100 text-amber-800 border-amber-200';
 	}
+
+	function openContextMenu(event, user) {
+		event.preventDefault();
+		contextMenu = {
+			open: true,
+			x: Math.min(event.clientX, window.innerWidth - 180),
+			y: Math.min(event.clientY, window.innerHeight - 70),
+			user
+		};
+	}
+
+	function openEditDialog(user) {
+		contextMenu = { open: false, x: 0, y: 0, user: null };
+		editingUser = user;
+		editDialog?.showModal();
+	}
+
+	function closeContextMenu() {
+		if (contextMenu.open) {
+			contextMenu = { open: false, x: 0, y: 0, user: null };
+		}
+	}
+
+	function closeEditDialog() {
+		editDialog?.close();
+		editingUser = null;
+	}
 </script>
+
+<svelte:window onclick={closeContextMenu} />
 
 <svelte:head>
 	<title>Admin Dashboard | PCMSBS</title>
@@ -286,50 +318,21 @@
 				</Card>
 
 				<Card class="overflow-x-auto p-0 lg:col-span-2">
+					<p class="px-4 py-3 text-xs text-muted border-b border-line">Right-click a user row to edit details, password, status, or TOTP.</p>
 					<table class="w-full text-left text-sm">
 						<thead><tr class="bg-green-50 text-green-900 border-b border-line">
-							<th class="p-3">User details</th><th class="p-3">Role</th><th class="p-3">TOTP</th><th class="p-3">Created</th>
+							<th class="p-3">Name</th><th class="p-3">Email</th><th class="p-3">Role</th><th class="p-3">Status</th><th class="p-3">Created</th>
 						</tr></thead>
 						<tbody>
 							{#each data.users as row}
-								<tr class="border-b border-line/70 align-top">
-									<td class="p-3">
-										<form method="POST" action="?/editUser" use:enhance class="space-y-2 min-w-52">
-											<input type="hidden" name="id" value={row.id} />
-											<label class="block text-xs text-muted" for={`edit-name-${row.id}`}>Name</label>
-											<input id={`edit-name-${row.id}`} name="name" value={row.name} required class="w-full rounded-lg border border-line px-2 py-1.5" />
-											<label class="block text-xs text-muted" for={`edit-email-${row.id}`}>Email</label>
-											<input id={`edit-email-${row.id}`} name="email" type="email" value={row.email} required class="w-full rounded-lg border border-line px-2 py-1.5" />
-											<label class="block text-xs text-muted" for={`edit-password-${row.id}`}>New password</label>
-											<input id={`edit-password-${row.id}`} name="password" type="password" minlength={8} placeholder="Leave blank to keep" class="w-full rounded-lg border border-line px-2 py-1.5" />
-											<label class="flex items-center gap-2 text-xs">
-												<input type="checkbox" name="active" checked={row.active} />
-												Active account
-											</label>
-											<Button type="submit" variant="outline" class="w-full">Save details</Button>
-										</form>
-									</td>
-									<td class="p-3">
-										<span class="inline-flex rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-semibold text-green-800">{row.roleLabel}</span>
-										<p class="mt-2 text-xs text-muted">Role changes are disabled.</p>
-									</td>
-									<td class="p-3">
-										<form method="POST" action="?/reregisterTotp" use:enhance>
-											<input type="hidden" name="id" value={row.id} />
-											<Button type="submit" variant="outline" class="w-full">Reregister TOTP</Button>
-										</form>
-										{#if form?.totpResetOk && form.totpUserId === row.id}
-											<div class="mt-3 space-y-2 min-w-52">
-												<p class="text-xs text-green-700">New authenticator secret created for {form.totpUserName}.</p>
-												<img src={form.totpQrDataUrl} alt="TOTP provisioning QR code" class="w-52 h-52 rounded-lg border border-line" />
-												<label class="block text-xs text-muted" for={`totp-secret-${row.id}`}>Secret</label>
-												<input id={`totp-secret-${row.id}`} readonly value={form.totpSecret} class="w-full rounded-lg border border-line px-2 py-1.5 font-mono text-xs" />
-												<label class="block text-xs text-muted" for={`totp-uri-${row.id}`}>Provisioning URI</label>
-												<input id={`totp-uri-${row.id}`} readonly value={form.totpUri} class="w-full rounded-lg border border-line px-2 py-1.5 font-mono text-xs" />
-												<button type="button" onclick={() => navigator.clipboard.writeText(form.totpUri)} class="text-xs text-green-700 hover:underline">Copy provisioning URI</button>
-											</div>
-										{/if}
-									</td>
+								<tr
+									class="border-b border-line/70 cursor-context-menu hover:bg-green-50"
+									oncontextmenu={(event) => openContextMenu(event, row)}
+								>
+									<td class="p-3 font-medium">{row.name}</td>
+									<td class="p-3">{row.email}</td>
+									<td class="p-3"><span class="inline-flex rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-semibold text-green-800">{row.roleLabel}</span></td>
+									<td class="p-3">{row.active ? 'Active' : 'Inactive'}</td>
 									<td class="p-3 text-xs text-muted">{fmt(row.createdAt)}</td>
 								</tr>
 							{:else}
@@ -400,3 +403,76 @@
 		{/if}
 	</div>
 </section>
+
+{#if contextMenu.open}
+	<div
+		class="fixed z-50 min-w-44 rounded-lg border border-line bg-white p-1 shadow-lg"
+		style={`left:${contextMenu.x}px; top:${contextMenu.y}px`}
+		onclick={(event) => event.stopPropagation()}
+	>
+		<button
+			type="button"
+			class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-green-50"
+			onclick={() => openEditDialog(contextMenu.user)}
+		>Edit user</button>
+	</div>
+{/if}
+
+<dialog bind:this={editDialog} onclose={() => (editingUser = null)} class="w-full max-w-2xl rounded-2xl border border-line bg-white p-0 shadow-xl">
+	{#if editingUser}
+		<div class="p-6">
+			<div class="flex items-start justify-between gap-4 mb-5">
+				<div>
+					<h2 class="text-xl font-bold text-deep">Edit user</h2>
+					<p class="text-sm text-muted">Roles cannot be changed from this page.</p>
+				</div>
+				<button type="button" class="text-xl text-muted hover:text-deep" onclick={closeEditDialog} aria-label="Close edit dialog">×</button>
+			</div>
+
+			<div class="grid md:grid-cols-2 gap-6">
+				<form method="POST" action="?/editUser" use:enhance class="space-y-3">
+					<input type="hidden" name="id" value={editingUser.id} />
+					<Input label="Full name" name="name" value={editingUser.name} required />
+					<Input label="Email" name="email" type="email" value={editingUser.email} required />
+					<Input label="New password" name="password" type="password" minlength={8} placeholder="Leave blank to keep current password" />
+					<div class="rounded-lg border border-line bg-green-50 px-3 py-2 text-sm">
+						<span class="text-muted">Role:</span>
+						<span class="font-semibold text-deep">{editingUser.roleLabel}</span>
+					</div>
+					<label class="flex items-center gap-2 text-sm">
+						<input type="checkbox" name="active" checked={editingUser.active} />
+						Active account
+					</label>
+					<Button type="submit" variant="primary" class="w-full">Save user</Button>
+					{#if form?.editOk && form.editedUserId === editingUser.id}
+						<p class="text-sm text-green-700">User details updated.</p>
+					{:else if form?.editError}
+						<p class="text-sm text-red-700">{form.editError}</p>
+					{/if}
+				</form>
+
+				<div>
+					<h3 class="font-semibold text-deep mb-1">Authenticator</h3>
+					<p class="text-sm text-muted mb-4">Reregistering replaces the user's existing TOTP setup.</p>
+					<form method="POST" action="?/reregisterTotp" use:enhance>
+						<input type="hidden" name="id" value={editingUser.id} />
+						<Button type="submit" variant="outline" class="w-full">Reregister TOTP</Button>
+					</form>
+					{#if form?.totpResetOk && form.totpUserId === editingUser.id}
+						<div class="mt-4 space-y-3">
+							<p class="text-sm text-green-700">Scan this QR code with the authenticator app.</p>
+							<img src={form.totpQrDataUrl} alt="TOTP provisioning QR code" class="mx-auto w-52 h-52 rounded-lg border border-line" />
+							<div>
+								<label class="block text-xs text-muted" for="edit-totp-secret">Secret</label>
+								<input id="edit-totp-secret" readonly value={form.totpSecret} class="w-full rounded-lg border border-line px-2 py-1.5 font-mono text-xs" />
+							</div>
+							<button type="button" onclick={() => navigator.clipboard.writeText(form.totpUri)} class="text-xs text-green-700 hover:underline">Copy provisioning URI</button>
+						</div>
+					{:else if form?.totpError}
+						<p class="mt-3 text-sm text-red-700">{form.totpError}</p>
+					{/if}
+				</div>
+			</div>
+		</div>
+	{/if}
+</dialog>

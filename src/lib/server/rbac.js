@@ -24,6 +24,7 @@ const PERMISSIONS = {
 		"view-dashboard"
 	]),
 	[ROLE_VALUES.ADMIN]: new Set([
+		"manage-users",
 		"manage-applications",
 		"submit-reports",
 		"view-dashboard"
