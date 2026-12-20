@@ -19,7 +19,7 @@
 						<p class="text-sm font-medium text-ink mb-4">
 							📍 {t('schoolAddress')}
 						</p>
-						<Button as="a" href="#admission" variant="primary">
+						<Button href="/#admission" variant="primary">
 							{t('btnApply')}
 						</Button>
 					</Card>

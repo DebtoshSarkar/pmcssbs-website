@@ -1,36 +1,44 @@
-<script>
-	import { generateApplicationNo } from '#lib/data/translations.js';
-	import { locale, t, generalApplications as appStore } from '#lib/stores/index.svelte.js';
+﻿<script>
+	import { t } from '#lib/stores/index.svelte.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
-	import Badge from '#lib/components/ui/Badge.svelte';
 
 	let msg = $state('');
+	let msgType = $state('info');
+	let submitting = $state(false);
 
-	const departments = [
-		{ value: '', label: t('labelDepartment') === 'বিভাগ *' ? 'বিভাগ নির্বাচন' : 'Select Department' },
-		{ value: t('deptSchool'), label: t('deptSchool') },
-		{ value: t('deptCommunity'), label: t('deptCommunity') },
-		{ value: t('deptGosala'), label: t('deptGosala') },
-		{ value: t('deptAgriculture'), label: t('deptAgriculture') },
-		{ value: t('deptShop'), label: t('deptShop') },
-		{ value: t('deptHealth'), label: t('deptHealth') },
-		{ value: t('deptEye'), label: t('deptEye') }
-	];
-
-	function handleSubmit(e) {
+	async function handleSubmit(e) {
 		e.preventDefault();
-		const fd = new FormData(e.currentTarget);
-		const data = Object.fromEntries(fd);
-		data.created = new Date().toLocaleString(locale.value === 'bn' ? 'bn-BD' : locale.value === 'hi' ? 'hi-IN' : 'en-IN');
-		data.applicationNo = generateApplicationNo('PCMS');
-		data.status = 'Pending';
-
-		appStore.push(data);
-		msg = t('msgGeneralRegSaved', { no: data.applicationNo });
-		e.currentTarget.reset();
-		setTimeout(() => (msg = ''), 6000);
+		msg = '';
+		submitting = true;
+		const form = e.currentTarget;
+		const fd = new FormData(form);
+		const payload = {
+			type: 'public',
+			name: fd.get('name'),
+			phone: fd.get('phone'),
+			department: fd.get('department'),
+			submittedBy: fd.get('submittedBy'),
+			details: fd.get('details')
+		};
+		try {
+			const res = await fetch('/api/submit', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify(payload)
+			});
+			const data = await res.json();
+			if (!res.ok || !data.ok) throw new Error(data.error || 'Submission failed');
+			msg = t('msgGeneralRegSaved', { no: data.applicationNo || '' });
+			msgType = 'success';
+			form.reset();
+		} catch (err) {
+			msg = err.message || 'Something went wrong. Please try again.';
+			msgType = 'error';
+		} finally {
+			submitting = false;
+		}
 	}
 </script>
 
@@ -54,9 +62,14 @@
 				<div class="md:col-span-2">
 					<label for="department" class="block text-sm font-semibold text-ink-800 mb-1.5">{t('labelDepartment')}</label>
 					<select id="department" name="department" required class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
-						{#each departments as dept}
-							<option value={dept.value}>{dept.label}</option>
-						{/each}
+						<option value="">{t('labelDepartment')}</option>
+						<option value={t('deptSchool')}>{t('deptSchool')}</option>
+						<option value={t('deptCommunity')}>{t('deptCommunity')}</option>
+						<option value={t('deptGosala')}>{t('deptGosala')}</option>
+						<option value={t('deptAgriculture')}>{t('deptAgriculture')}</option>
+						<option value={t('deptShop')}>{t('deptShop')}</option>
+						<option value={t('deptHealth')}>{t('deptHealth')}</option>
+						<option value={t('deptEye')}>{t('deptEye')}</option>
 					</select>
 				</div>
 				<div class="md:col-span-2">
@@ -71,21 +84,17 @@
 				</div>
 
 				<div class="md:col-span-2 pt-2">
-					<Button type="submit" variant="primary" class="w-full">
-						{t('btnSubmitApplication')}
+					<Button type="submit" variant="primary" class="w-full" disabled={submitting}>
+						{submitting ? 'Submitting...' : t('btnSubmitApplication')}
 					</Button>
 				</div>
 			</form>
 
 			{#if msg}
-				<div class="mt-6 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">
+				<div class={`mt-6 p-4 rounded-lg text-sm ${msgType === 'success' ? 'bg-green-50 border border-green-200 text-green-800' : 'bg-red-50 border border-red-200 text-red-800'}`} role="status">
 					{msg}
 				</div>
 			{/if}
 		</Card>
 	</div>
 </section>
-
-
-
-

@@ -1,4 +1,4 @@
-<script>
+﻿<script>
 	import { locale, t, cart, getCartCount } from '#lib/stores/index.svelte.js';
 	import { PRODUCTS } from '#lib/data/products.js';
 	import Card from '#lib/components/ui/Card.svelte';
@@ -8,13 +8,48 @@
 	import { fly } from 'svelte/transition';
 
 	let orderMsg = $state('');
-
+	let orderMsgType = $state('info');
+	let submitting = $state(false);
 	let cartCount = $derived(getCartCount());
 
 	function addToCart(item) {
 		cart.push(item);
-		orderMsg = t('contactUs');
-		setTimeout(() => (orderMsg = ''), 3000);
+	}
+
+	function removeFromCart(i) {
+		cart.splice(i, 1);
+	}
+
+	async function submitOrder(e) {
+		e.preventDefault();
+		orderMsg = '';
+		submitting = true;
+		const form = e.currentTarget;
+		const fd = new FormData(form);
+		const payload = {
+			type: 'order',
+			name: fd.get('name'),
+			phone: fd.get('phone'),
+			details: fd.get('details')
+		};
+		try {
+			const res = await fetch('/api/submit', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify(payload)
+			});
+			const data = await res.json();
+			if (!res.ok || !data.ok) throw new Error(data.error || 'Submission failed');
+			orderMsg = 'Order request received. We will contact you to confirm availability and price.';
+			orderMsgType = 'success';
+			cart.length = 0;
+			form.reset();
+		} catch (err) {
+			orderMsg = err.message || 'Something went wrong. Please try again.';
+			orderMsgType = 'error';
+		} finally {
+			submitting = false;
+		}
 	}
 </script>
 
@@ -28,29 +63,26 @@
 		<div class="grid md:grid-cols-3 lg:grid-cols-4 gap-6 mb-12">
 			{#each PRODUCTS as product}
 				<div in:fly={{ y: 20, duration: 300 }}>
-					<Card
-						class="group flex flex-col h-full hover:border-green-200 transition-all"
-					>
-					<div class="w-16 h-16 rounded-2xl bg-green-50 flex items-center justify-center text-3xl mb-4 group-hover:rotate-12 transition-transform">
-						{product.emoji}
-					</div>
-					<h3 class="text-lg font-bold text-deep mb-2">{product.title[locale.value] || product.title.bn}</h3>
-					<p class="text-sm text-muted mb-4 flex-1">
-						{product.description[locale.value] || product.description.bn}
-					</p>
-					<div class="flex items-center justify-between">
-						<Badge variant="gold" size="sm">{locale.value === 'bn' ? t('contactUs') : 'Contact for price'}</Badge>
-						<Button variant="outline" size="sm" onclick={() => { event.stopPropagation(); addToCart(product.title[locale.value] || product.title.bn) }}>
-							{t('btnAddToCart')}
-						</Button>
-					</div>
-				</Card>
+					<Card class="group flex flex-col h-full hover:border-green-200 transition-all">
+						<div class="w-16 h-16 rounded-2xl bg-green-50 flex items-center justify-center text-3xl mb-4 group-hover:rotate-12 transition-transform">
+							{product.emoji}
+						</div>
+						<h3 class="text-lg font-bold text-deep mb-2">{product.title[locale.value] || product.title.bn}</h3>
+						<p class="text-sm text-muted mb-4 flex-1">
+							{product.description[locale.value] || product.description.bn}
+						</p>
+						<div class="flex items-center justify-between gap-2">
+							<Badge variant="gold" size="sm">{t('contactUs')}</Badge>
+							<Button variant="outline" size="sm" onclick={() => addToCart(product.title[locale.value] || product.title.bn)}>
+								{t('btnAddToCart')}
+							</Button>
+						</div>
+					</Card>
 				</div>
 			{/each}
 		</div>
 
-		<!-- Cart panel -->
-		<Card class="p-6 md:p-8 shadow-lg border border-line">
+		<Card class="p-6 md:p-8 shadow-lg border border-line max-w-3xl mx-auto">
 			<div class="flex items-center justify-between mb-6">
 				<h3 class="text-lg font-bold text-deep">{t('cartTitle')}</h3>
 				<Badge variant="green">{cartCount} {cartCount === 1 ? 'item' : 'items'}</Badge>
@@ -60,40 +92,37 @@
 				<p class="text-center text-muted py-8">{t('cartEmpty')}</p>
 			{:else}
 				<div class="space-y-3 mb-6">
-					{#each cart as item, i}
+					{#each cart as item, i (i + '-' + item)}
 						<div class="flex items-center justify-between p-3 rounded-lg bg-green-50 border border-green-100">
 							<span class="text-sm">{i + 1}. {item}</span>
-							<Button variant="danger" size="sm" onclick={() => { event.stopPropagation(); cart.splice(i, 1) }}>×</Button>
+							<button type="button" class="text-red-600 text-sm font-medium hover:underline" onclick={() => removeFromCart(i)}>Remove</button>
 						</div>
 					{/each}
 				</div>
 
-				<form onsubmit={() => { event.preventDefault(); }}>
+				<form onsubmit={submitOrder} class="space-y-4">
 					<Input label={t('labelOrderName')} name="name" required />
 					<Input label={t('labelOrderPhone')} type="tel" name="phone" required />
-					<Input
-						label={t('labelOrderDetails')}
-						as="textarea"
-						rows="3"
-						name="details"
-						required
-						value={cart.join(', ')}
-					/>
-					<div class="mt-4">
-						<Button type="submit" variant="gold" class="w-full">
-							{t('btnOrderEmail')}
-						</Button>
+					<div class="space-y-1.5">
+						<label for="order-details" class="block text-sm font-semibold text-ink-800">{t('labelOrderDetails')}</label>
+						<textarea
+							id="order-details"
+							name="details"
+							rows="3"
+							required
+							class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+						>{cart.join(', ')}</textarea>
 					</div>
+					<Button type="submit" variant="gold" class="w-full" disabled={submitting}>
+						{submitting ? 'Submitting...' : 'Submit order request'}
+					</Button>
 				</form>
-				<p class="mt-4 text-xs text-muted italic">{t('orderDemoNote')}</p>
+				<p class="mt-4 text-xs text-muted italic">We will confirm availability and price by phone before fulfilment. No online payment is collected on this site.</p>
 
 				{#if orderMsg}
-					<div class="mt-4 p-3 rounded-lg bg-green-50 text-green-700 text-sm">{orderMsg}</div>
+					<div class={`mt-4 p-3 rounded-lg text-sm ${orderMsgType === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>{orderMsg}</div>
 				{/if}
 			{/if}
 		</Card>
 	</div>
 </section>
-
-
-

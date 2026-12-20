@@ -1,69 +1,47 @@
-# PM CSSBS Website — Svelte 5 Recreation
+﻿# Patanda Chandimangal Seva O Siksha Bikash Samiti (PCMSBS) Website
 
-A modern, responsive recreation of the **পতন্ডা মঙ্গল চণ্ডী সেবা ও শিক্ষা বিকাশ সমিতি** (Patanda Mangal Chandi Seva O Siksha Bikash Samiti) website, rebuilt with **Svelte 5 (runes)**, **SvelteKit**, and **Tailwind CSS v4**.
+A SvelteKit website for the Patanda Chandimangal Seva O Siksha Bikash Samiti organization (Birbhum, West Bengal).
 
 ## Features
+- Public website: organization info, school, departments, gaushala, products, contact
+- Online forms (saved to database): school admission, public registration, eye camp registration, contact messages, product order requests
+- Staff/Admin dashboard (`/admin`) behind login: review/approve applications, view messages/orders, submit daily reports
+- SQLite database via Drizzle ORM (local `local.db` by default)
+- Session-based auth with hashed passwords (PBKDF2-SHA256, Web Crypto)
 
-- **Fully responsive** design with a green/gold/cream theme matching the original
-- **Bengali-first** with English and Hindi translations (i18n via `src/lib/data/translations.js`)
-- **All original sections**:
-  - Home / Hero
-  - About — education, gaushala, organic agriculture
-  - School (Jyotsna Smriti Siksha Bikash Mandir) info
-  - Online admission application form
-  - School management admin panel (students, attendance, fees, marks, notices)
-  - Online shop with product catalog & cart
-  - Gaushala & self-reliance initiatives
-  - 7 management departments
-  - Public registration with pending approval workflow
-  - Eye camp patient registration with consent
-  - Staff login & daily report portal
-  - Head Office review dashboard with approve/reject
-  - Contact page
-- **Svelte 5 runes** (`$state`, `$derived`, `$effect`) for reactive state with localStorage persistence
-- Smooth transitions & crossfades via `svelte/transition`
-- Accessible form inputs, focus styles, and print-friendly layout
-- Noto Sans Bengali + Noto Sans web fonts
+## Tech stack
+- SvelteKit (Svelte 5) + Vite
+- Tailwind CSS
+- Drizzle ORM + libSQL/SQLite
 
-## Tech Stack
+## Setup
 
-- [Svelte](https://svelte.dev) 5 (runes mode)
-- [SvelteKit](https://kit.svelte.dev) with adapter-auto
-- [Tailwind CSS](https://tailwindcss.com) v4
-- [Vite](https://vitejs.dev)
+1. Install dependencies:
+   ```sh
+   npm install
+   ```
+2. Create env file:
+   ```sh
+   cp .env.example .env
+   ```
+   (On Windows PowerShell: `Copy-Item .env.example .env`)
 
-## Getting Started
+3. (Optional) Push schema to the DB (tables are also auto-created on server start):
+   ```sh
+   npm run db:push
+   ```
 
-```sh
-# Install dependencies
-npm install
+4. Run dev server:
+   ```sh
+   npm run dev
+   ```
 
-# Start dev server
-npm run dev
+## First admin account
+For a fresh database with no users, the **first successful login** at `/staff-login` creates the admin account using the email and password you enter. Use a strong password (8+ characters).
 
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
-```
-
-## Project Structure
-
-```
-src/
-├── lib/
-│   ├── data/               # translations, departments, products
-│   ├── stores/             # Svelte 5 $state stores with localStorage sync
-│   ├── components/
-│   │   ├── ui/             # Button, Input, Card, Badge, SectionHeader
-│   │   ├── layout/         # Header, Footer
-│   │   └── sections/       # All page sections (Hero, About, School, etc.)
-├── routes/
-│   ├── +layout.svelte      # Root layout with Header + Footer + fonts
-│   ├── +page.svelte        # Main page assembling all sections
-│   └── layout.css          # Tailwind imports + theme variables
-└── app.html                # HTML shell (lang="bn")
-```
-
-> ⚠️ **Demo note**: Data is stored in the browser's `localStorage` only (no backend). This is a frontend recreation — for production use, add a secure backend, HTTPS, password hashing, OTP, role-based permissions, and encrypted data handling as described in the original prototype's README.
+## Important security/production notes
+- Set a strong `DATABASE_URL`/Turso credentials in production (do not commit `.env`).
+- Serve over HTTPS in production (session cookies are `secure` in production).
+- The "first login creates admin" bootstrap is convenient for setup; for hardened production, disable it after initial setup or seed an admin via a controlled script.
+- This app stores submissions in the database; ensure you have appropriate access controls and data-handling policies for personal/health-related information.
+- For a fully production-grade deployment, also add: rate limiting, CSRF strategy review for your deployment, audit logging, backups, and monitored hosting.

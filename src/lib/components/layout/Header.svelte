@@ -1,98 +1,81 @@
-<script>
+﻿<script>
 	import { LANGUAGE_LABELS, LOCALES } from '#lib/data/translations.js';
 	import { locale, setLocale, t } from '#lib/stores/index.svelte.js';
 	import Button from '#lib/components/ui/Button.svelte';
 
-	let { class: className = '' } = $props();
+	let { class: className = '', user = null } = $props();
 
 	function handleLanguageChange(e) {
 		setLocale(e.target.value);
-	}
-
-	function handleNavigation(e) {
-		const target = e.currentTarget.value;
-		if (target) {
-			window.location.href = target;
-		}
 	}
 
 	const navItems = [
 		{ id: 'home', key: 'navHome' },
 		{ id: 'school', key: 'navSchool' },
 		{ id: 'admission', key: 'navAdmission' },
-		{ id: 'schoolwork', key: 'navSchoolWork' },
 		{ id: 'shop', key: 'navShop' },
 		{ id: 'gosala', key: 'navGosala' },
 		{ id: 'departments', key: 'navDepartments' },
 		{ id: 'public-registration', key: 'navPublicReg' },
 		{ id: 'eye-registration', key: 'navEyeReg' },
-		{ id: 'staff-login', key: 'staffLogin', href: '/staff-login' },
-		{ id: 'daily-report', key: 'dailyReport', href: '/daily-report' },
-		{ id: 'head-office', key: 'navHeadOffice' },
 		{ id: 'contact', key: 'navContact' }
 	];
 </script>
 
-<header class="{className} sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-line">
+<header class="{className} sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-line shadow-sm">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 py-4">
-			<div class="flex items-center gap-3">
-				<div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-green-700 font-black text-xl">
-					ম
+		<div class="flex items-center justify-between gap-4 py-3">
+			<a href="/" class="flex items-center gap-3 shrink-0">
+				<div class="w-11 h-11 rounded-full bg-green-800 flex items-center justify-center text-amber-100 font-black text-lg shadow-sm">
+					PC
 				</div>
-				<div>
-					<h1 class="text-xl font-bold text-ink tracking-tight">{t('orgName')}</h1>
-					<p class="text-xs text-muted">{t('orgNameEn')}</p>
+				<div class="leading-tight">
+					<p class="text-base sm:text-lg font-bold text-ink tracking-tight">{t('orgName')}</p>
+					<p class="text-[11px] text-muted hidden sm:block">{t('siteTagline')}</p>
 				</div>
-			</div>
+			</a>
 
-			<nav class="hidden md:flex flex-1 items-center justify-center pb-1">
-				<select
-					onchange={handleNavigation}
-					class="w-full max-w-xs rounded-xl border border-line bg-white text-ink px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-green-500 outline-none"
-					aria-label={t('navMenu')}
-				>
-					<option value="" selected disabled>{t('navMenu')}</option>
-					{#each navItems as item}
-						<option value={item.href ?? `#${item.id}`}>{t(item.key)}</option>
-					{/each}
-				</select>
+			<nav class="hidden lg:flex items-center gap-1 flex-1 justify-center" aria-label="Primary">
+				{#each navItems as item}
+					<a
+						href={item.href ?? `/#${item.id}`}
+						class="px-3 py-2 rounded-lg text-sm font-medium text-ink-700 hover:bg-green-50 hover:text-green-800 transition-colors whitespace-nowrap"
+					>{t(item.key)}</a>
+				{/each}
 			</nav>
 
-			<div class="flex items-center gap-3">
+			<div class="flex items-center gap-2">
 				<select
 					value={locale.value}
 					onchange={handleLanguageChange}
-					class="rounded-xl border border-line bg-white text-ink px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-green-500 outline-none"
+					class="rounded-lg border border-line bg-white text-ink px-2 py-2 text-sm font-medium focus:ring-2 focus:ring-green-500 outline-none"
 					aria-label={t('langSwitch')}
 				>
 					{#each LOCALES as loc}
 						<option value={loc}>{LANGUAGE_LABELS[loc]}</option>
 					{/each}
 				</select>
-				<Button variant="ghost" size="sm" class="hidden sm:block">
-					{#if locale.value === 'bn'}
-						সেবা • শিক্ষা • স্বনির্ভরতা
-					{:else if locale.value === 'en'}
-						Service • Education • Self-Reliance
-					{:else}
-						सेवा • शिक्षा • आत्मनिर्भरता
-					{/if}
-				</Button>
+				{#if user}
+					<a href="/admin" class="hidden sm:inline-flex items-center rounded-xl bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800">Admin</a>
+				{:else}
+					<a href="/staff-login" class="hidden sm:inline-flex items-center rounded-xl border border-green-700 px-3 py-2 text-sm font-semibold text-green-800 hover:bg-green-50">Staff Login</a>
+				{/if}
 			</div>
 		</div>
 
 		<!-- Mobile nav -->
-		<div class="md:hidden flex justify-center gap-2 py-2 overflow-x-auto pb-2">
+		<div class="lg:hidden flex gap-2 py-2 overflow-x-auto border-t border-line/60 -mx-4 px-4">
 			{#each navItems as item}
 				<a
-					href={item.href ?? `#${item.id}`}
-					class="px-3 py-1.5 rounded-lg text-xs font-medium text-ink-700 hover:bg-green-50 hover:text-green-700 transition-colors whitespace-nowrap border border-line"
+					href={item.href ?? `/#${item.id}`}
+					class="px-3 py-1.5 rounded-lg text-xs font-medium text-ink-700 bg-white hover:bg-green-50 hover:text-green-700 transition-colors whitespace-nowrap border border-line"
 				>{t(item.key)}</a>
 			{/each}
+			{#if user}
+				<a href="/admin" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-green-700 whitespace-nowrap">Admin</a>
+			{:else}
+				<a href="/staff-login" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-green-800 border border-green-700 whitespace-nowrap">Staff Login</a>
+			{/if}
 		</div>
 	</div>
 </header>
-
-
-

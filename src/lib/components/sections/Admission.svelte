@@ -1,6 +1,5 @@
 <script>
-	import { generateApplicationNo } from '#lib/data/translations.js';
-	import { locale, t, admissions } from '#lib/stores/index.svelte.js';
+	import { t } from '#lib/stores/index.svelte.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -8,29 +7,50 @@
 
 	let msg = $state('');
 	let msgType = $state('info');
+	let submitting = $state(false);
 
-	const classOptions = [
+	const classOptions = $derived([
 		{ value: '', label: t('selectClass') },
 		{ value: t('optNursery'), label: t('optNursery') },
 		{ value: t('optLkg'), label: t('optLkg') },
 		{ value: t('optUkg'), label: t('optUkg') },
 		{ value: t('optClass1'), label: t('optClass1') },
 		{ value: t('optOther'), label: t('optOther') }
-	];
+	]);
 
-	function handleSubmit(e) {
+	async function handleSubmit(e) {
 		e.preventDefault();
-		const formData = new FormData(e.currentTarget);
-		const data = Object.fromEntries(formData);
-		data.applicationNo = generateApplicationNo('ADM');
-		data.created = new Date().toISOString();
-		data.status = 'Pending';
-
-		admissions.push(data);
-		msg = t('msgAdmissionSaved');
-		msgType = 'success';
-		e.currentTarget.reset();
-		setTimeout(() => (msg = ''), 6000);
+		msg = '';
+		submitting = true;
+		const form = e.currentTarget;
+		const fd = new FormData(form);
+		const payload = {
+			type: 'admission',
+			studentName: fd.get('student'),
+			dob: fd.get('dob'),
+			className: fd.get('class'),
+			guardianName: fd.get('guardian'),
+			phone: fd.get('phone'),
+			email: fd.get('email'),
+			address: fd.get('address')
+		};
+		try {
+			const res = await fetch('/api/submit', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify(payload)
+			});
+			const data = await res.json();
+			if (!res.ok || !data.ok) throw new Error(data.error || 'Submission failed');
+			msg = t('msgAdmissionSaved') + (data.applicationNo ? ` (Ref: ${data.applicationNo})` : '');
+			msgType = 'success';
+			form.reset();
+		} catch (err) {
+			msg = err.message || 'Something went wrong. Please try again.';
+			msgType = 'error';
+		} finally {
+			submitting = false;
+		}
 	}
 </script>
 
@@ -42,7 +62,7 @@
 		</div>
 
 		<Card class="p-8 md:p-12 shadow-md">
-			<form onsubmit={() => { event.preventDefault(); handleSubmit(); }} class="grid grid-cols-1 md:grid-cols-2 gap-6">
+			<form onsubmit={handleSubmit} class="grid grid-cols-1 md:grid-cols-2 gap-6">
 				<div class="md:col-span-2">
 					<Input label={t('labelStudentName')} name="student" required />
 				</div>
@@ -76,10 +96,10 @@
 				</div>
 
 				<div class="md:col-span-2 flex gap-3 pt-2">
-					<Button type="submit" variant="primary">
-						{t('btnSubmit')}
+					<Button type="submit" variant="primary" disabled={submitting}>
+						{submitting ? 'Submitting...' : t('btnSubmit')}
 					</Button>
-					<Button type="button" variant="light" onclick={() => { event.stopPropagation(); }}>
+					<Button type="reset" variant="light">
 						{t('btnReset')}
 					</Button>
 				</div>
@@ -91,7 +111,7 @@
 					class={`mt-6 p-4 rounded-xl text-sm ${
 						msgType === 'success'
 							? 'bg-green-50 text-green-800 border border-green-200'
-							: 'bg-amber-50 text-amber-800 border border-amber-200'
+							: 'bg-red-50 text-red-800 border border-red-200'
 					}`}
 					role="status"
 					aria-live="polite"
@@ -102,6 +122,3 @@
 		</Card>
 	</div>
 </section>
-
-
-

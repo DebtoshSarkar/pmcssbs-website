@@ -1,36 +1,56 @@
-<script>
-	import { generateApplicationNo } from '#lib/data/translations.js';
-	import { locale, t, eyePatients as eyeStore } from '#lib/stores/index.svelte.js';
+﻿<script>
+	import { t } from '#lib/stores/index.svelte.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 
 	let msg = $state('');
+	let msgType = $state('info');
+	let submitting = $state(false);
+	let consent = $state(false);
 
-	const concerns = [
+	const concerns = $derived([
 		t('concernFar'),
 		t('concernNear'),
 		t('concernBlur'),
 		t('concernPain'),
 		t('concernOther')
-	];
+	]);
 
-	let consent = $state(false);
-
-	function handleSubmit(e) {
+	async function handleSubmit(e) {
 		e.preventDefault();
-		const fd = new FormData(e.currentTarget);
-		const data = Object.fromEntries(fd);
-		data.created = new Date().toLocaleString(locale.value === 'bn' ? 'bn-BD' : locale.value === 'hi' ? 'hi-IN' : 'en-IN');
-		data.applicationNo = generateApplicationNo('EYE');
-		data.status = 'Pending';
-		data.consent = data.consent === 'on';
-
-		eyeStore.push(data);
-		msg = t('msgEyeRegSaved', { no: data.applicationNo });
-		e.currentTarget.reset();
-		consent = false;
-		setTimeout(() => (msg = ''), 6000);
+		msg = '';
+		submitting = true;
+		const form = e.currentTarget;
+		const fd = new FormData(form);
+		const payload = {
+			type: 'eye',
+			patientName: fd.get('patient'),
+			age: fd.get('age'),
+			phone: fd.get('phone'),
+			address: fd.get('address'),
+			concern: fd.get('concern'),
+			campDate: fd.get('campDate'),
+			consent: consent
+		};
+		try {
+			const res = await fetch('/api/submit', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify(payload)
+			});
+			const data = await res.json();
+			if (!res.ok || !data.ok) throw new Error(data.error || 'Submission failed');
+			msg = t('msgEyeRegSaved', { no: data.applicationNo || '' });
+			msgType = 'success';
+			form.reset();
+			consent = false;
+		} catch (err) {
+			msg = err.message || 'Something went wrong. Please try again.';
+			msgType = 'error';
+		} finally {
+			submitting = false;
+		}
 	}
 </script>
 
@@ -73,27 +93,23 @@
 				</div>
 
 				<div class="md:col-span-2 pt-2">
-					<Button type="submit" variant="primary" class="w-full">
-						{t('btnSubmitEye')}
+					<Button type="submit" variant="primary" class="w-full" disabled={submitting}>
+						{submitting ? 'Submitting...' : t('btnSubmitEye')}
 					</Button>
 				</div>
 			</form>
 
 			{#if msg}
-				<div class="mt-6 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">
+				<div class={`mt-6 p-4 rounded-lg text-sm ${msgType === 'success' ? 'bg-green-50 border border-green-200 text-green-800' : 'bg-red-50 border border-red-200 text-red-800'}`} role="status">
 					{msg}
 				</div>
 			{/if}
 
 			<div class="mt-8 p-4 rounded-xl border border-line bg-green-50/30">
 				<p class="text-sm text-green-800/80">
-					🔒 {t('eyeConfidentiality')}
+					{t('eyeConfidentiality')}
 				</p>
 			</div>
 		</Card>
 	</div>
 </section>
-
-
-
-
