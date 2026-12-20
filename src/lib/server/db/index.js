@@ -11,7 +11,7 @@ export async function ensureDb() {
 			name TEXT NOT NULL,
 			email TEXT NOT NULL UNIQUE,
 			phone TEXT,
-			role TEXT NOT NULL DEFAULT "staff",
+			role TEXT NOT NULL DEFAULT "volunteer",
 			password_hash TEXT NOT NULL,
 			active INTEGER NOT NULL DEFAULT 1,
 			totp_secret TEXT,

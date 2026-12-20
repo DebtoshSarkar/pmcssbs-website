@@ -25,7 +25,7 @@ export async function handle({ event, resolve }) {
 		}
 	}
 
-	const token = event.cookies.get(sessionCookieName());
+	const token = event.cookies.get(sessionCookieName);
 	event.locals.user = token ? await getSessionUser(token) : null;
 	return resolve(event);
 }

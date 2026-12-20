@@ -7,7 +7,7 @@ export const users = sqliteTable("users", {
 	name: text("name").notNull(),
 	email: text("email").notNull().unique(),
 	phone: text("phone"),
-	role: text("role").notNull().default("staff"), // admin | staff | super-admin
+	role: text("role").notNull().default("volunteer"), // admin | super-admin | volunteer
 	passwordHash: text("password_hash").notNull(),
 	active: integer("active", { mode: "boolean" }).notNull().default(true),
 	totpSecret: text("totp_secret"),

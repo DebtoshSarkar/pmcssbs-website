@@ -6,15 +6,21 @@
 
 	let { data, form } = $props();
 
-	let tab = $state('admissions');
-	const tabs = [
-		{ id: 'admissions', label: 'Admissions' },
-		{ id: 'public', label: 'Public Applications' },
-		{ id: 'eye', label: 'Eye Camp' },
-		{ id: 'orders', label: 'Product Orders' },
-		{ id: 'messages', label: 'Messages' },
-		{ id: 'reports', label: 'Daily Reports' }
-	];
+	let tab = $state(data.canManageApplications ? 'admissions' : 'reports');
+	const tabs = $derived([
+		{ id: 'account', label: 'My Account' },
+		...(data.canManageApplications
+			? [
+					{ id: 'admissions', label: 'Admissions' },
+					{ id: 'public', label: 'Public Applications' },
+					{ id: 'eye', label: 'Eye Camp' },
+					{ id: 'orders', label: 'Product Orders' },
+					{ id: 'messages', label: 'Messages' }
+				]
+			: []),
+		...(data.canSubmitReports ? [{ id: 'reports', label: 'Daily Reports' }] : []),
+		...(data.canManageUsers ? [{ id: 'users', label: 'User Management' }] : [])
+	]);
 
 	function fmt(v) {
 		if (!v) return '';
@@ -38,7 +44,7 @@
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
 			<div>
-				<p class="text-sm text-muted mb-1">Signed in as {data.user.name} ({data.user.role})</p>
+				<p class="text-sm text-muted mb-1">Signed in as {data.user.name} ({data.roleLabel})</p>
 				<h1 class="text-2xl md:text-3xl font-bold text-deep">Office Dashboard</h1>
 				<p class="text-muted mt-1">Review applications, messages, orders, and staff reports.</p>
 			</div>
@@ -47,13 +53,17 @@
 			</form>
 		</div>
 
-		<div class="grid grid-cols-2 md:grid-cols-6 gap-3 mb-8">
-			<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Admissions</p><p class="text-2xl font-bold text-deep">{data.admissions.length}</p></div>
-			<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Public apps</p><p class="text-2xl font-bold text-deep">{data.publicApplications.length}</p></div>
-			<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Eye camp</p><p class="text-2xl font-bold text-deep">{data.eyeRegistrations.length}</p></div>
-			<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Orders</p><p class="text-2xl font-bold text-deep">{data.productOrders.length}</p></div>
-			<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Messages</p><p class="text-2xl font-bold text-deep">{data.contactMessages.length}</p></div>
-			<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Reports</p><p class="text-2xl font-bold text-deep">{data.dailyReports.length}</p></div>
+		<div class={`grid grid-cols-2 gap-3 mb-8 ${data.canManageApplications ? 'md:grid-cols-6' : 'md:grid-cols-2'}`}>
+			{#if data.canManageApplications}
+				<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Admissions</p><p class="text-2xl font-bold text-deep">{data.admissions.length}</p></div>
+				<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Public apps</p><p class="text-2xl font-bold text-deep">{data.publicApplications.length}</p></div>
+				<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Eye camp</p><p class="text-2xl font-bold text-deep">{data.eyeRegistrations.length}</p></div>
+				<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Orders</p><p class="text-2xl font-bold text-deep">{data.productOrders.length}</p></div>
+				<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Messages</p><p class="text-2xl font-bold text-deep">{data.contactMessages.length}</p></div>
+			{/if}
+			{#if data.canSubmitReports}
+				<div class="rounded-xl bg-white border border-line p-4"><p class="text-xs text-muted">Reports</p><p class="text-2xl font-bold text-deep">{data.dailyReports.length}</p></div>
+			{/if}
 		</div>
 
 		<div class="flex gap-2 mb-6 border-b border-line pb-3 overflow-x-auto">
@@ -205,6 +215,137 @@
 					</tbody>
 				</table>
 			</Card>
+		{:else if tab === 'account'}
+			<div class="grid lg:grid-cols-2 gap-6">
+				<Card class="p-6">
+					<h2 class="text-lg font-bold text-deep mb-1">My account</h2>
+					<p class="text-sm text-muted mb-5">Update your name, email, and password. Your role cannot be changed here.</p>
+					<form method="POST" action="?/editSelf" use:enhance class="space-y-4">
+						<Input label="Full name" name="name" value={data.user.name} required />
+						<Input label="Email" name="email" type="email" value={data.user.email} required />
+						<Input label="New password" name="password" type="password" minlength={8} placeholder="Leave blank to keep current password" />
+						<div class="rounded-lg border border-line bg-green-50 px-3 py-2 text-sm">
+							<span class="text-muted">Role:</span>
+							<span class="font-semibold text-deep">{data.roleLabel}</span>
+						</div>
+						<Button type="submit" variant="primary" class="w-full">Save account</Button>
+						{#if form?.selfEditOk}
+							<p class="text-sm text-green-700">Account details updated.</p>
+						{:else if form?.selfEditError}
+							<p class="text-sm text-red-700">{form.selfEditError}</p>
+						{/if}
+					</form>
+				</Card>
+
+				<Card class="p-6">
+					<h2 class="text-lg font-bold text-deep mb-1">Authenticator</h2>
+					<p class="text-sm text-muted mb-5">Reregister TOTP to replace your existing authenticator setup.</p>
+					<form method="POST" action="?/reregisterTotp" use:enhance>
+						<input type="hidden" name="id" value={data.user.id} />
+						<Button type="submit" variant="outline" class="w-full">Reregister TOTP</Button>
+					</form>
+					{#if form?.totpResetOk && form.totpUserId === data.user.id}
+						<div class="mt-5 space-y-4">
+							<p class="text-sm text-green-700">Scan this QR code with your authenticator app.</p>
+							<img src={form.totpQrDataUrl} alt="TOTP provisioning QR code" class="mx-auto w-60 h-60 rounded-lg border border-line" />
+							<div>
+								<label class="block text-xs text-muted" for="account-totp-secret">Secret</label>
+								<input id="account-totp-secret" readonly value={form.totpSecret} class="w-full rounded-lg border border-line px-3 py-2 font-mono text-sm" />
+							</div>
+							<button type="button" onclick={() => navigator.clipboard.writeText(form.totpUri)} class="text-sm text-green-700 hover:underline">Copy provisioning URI</button>
+						</div>
+					{:else if form?.totpError}
+						<p class="mt-4 text-sm text-red-700">{form.totpError}</p>
+					{/if}
+				</Card>
+			</div>
+		{:else if tab === 'users' && data.canManageUsers}
+			<div class="grid lg:grid-cols-3 gap-6">
+				<Card class="p-6 h-fit">
+					<h2 class="text-lg font-bold text-deep mb-4">Onboard user</h2>
+					<form method="POST" action="?/onboardUser" use:enhance class="space-y-3">
+						<Input label="Full name" name="name" required />
+						<Input label="Email" name="email" type="email" required />
+						<Input label="Temporary password" name="password" type="password" minlength={8} required />
+						<div class="space-y-1.5">
+							<label for="onboard-role" class="block text-sm font-semibold text-ink-800">Role</label>
+							<select id="onboard-role" name="role" required class="w-full rounded-xl border border-line bg-white text-ink px-3 py-2.5 text-sm focus:ring-2 focus:ring-green-500">
+								<option value="">Select a role</option>
+								{#each data.roleOptions as option}
+									<option value={option.value}>{option.label}</option>
+								{/each}
+							</select>
+						</div>
+						<Button type="submit" variant="primary" class="w-full">Create user</Button>
+						{#if form?.onboardOk}
+							<p class="text-sm text-green-700">{form.onboardRole} user created.</p>
+						{:else if form?.onboardError}
+							<p class="text-sm text-red-700">{form.onboardError}</p>
+						{/if}
+					</form>
+				</Card>
+
+				<Card class="overflow-x-auto p-0 lg:col-span-2">
+					<table class="w-full text-left text-sm">
+						<thead><tr class="bg-green-50 text-green-900 border-b border-line">
+							<th class="p-3">User details</th><th class="p-3">Role</th><th class="p-3">TOTP</th><th class="p-3">Created</th>
+						</tr></thead>
+						<tbody>
+							{#each data.users as row}
+								<tr class="border-b border-line/70 align-top">
+									<td class="p-3">
+										<form method="POST" action="?/editUser" use:enhance class="space-y-2 min-w-52">
+											<input type="hidden" name="id" value={row.id} />
+											<label class="block text-xs text-muted" for={`edit-name-${row.id}`}>Name</label>
+											<input id={`edit-name-${row.id}`} name="name" value={row.name} required class="w-full rounded-lg border border-line px-2 py-1.5" />
+											<label class="block text-xs text-muted" for={`edit-email-${row.id}`}>Email</label>
+											<input id={`edit-email-${row.id}`} name="email" type="email" value={row.email} required class="w-full rounded-lg border border-line px-2 py-1.5" />
+											<label class="block text-xs text-muted" for={`edit-password-${row.id}`}>New password</label>
+											<input id={`edit-password-${row.id}`} name="password" type="password" minlength={8} placeholder="Leave blank to keep" class="w-full rounded-lg border border-line px-2 py-1.5" />
+											<label class="flex items-center gap-2 text-xs">
+												<input type="checkbox" name="active" checked={row.active} />
+												Active account
+											</label>
+											<Button type="submit" variant="outline" class="w-full">Save details</Button>
+										</form>
+									</td>
+									<td class="p-3">
+										<span class="inline-flex rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-semibold text-green-800">{row.roleLabel}</span>
+										<p class="mt-2 text-xs text-muted">Role changes are disabled.</p>
+									</td>
+									<td class="p-3">
+										<form method="POST" action="?/reregisterTotp" use:enhance>
+											<input type="hidden" name="id" value={row.id} />
+											<Button type="submit" variant="outline" class="w-full">Reregister TOTP</Button>
+										</form>
+										{#if form?.totpResetOk && form.totpUserId === row.id}
+											<div class="mt-3 space-y-2 min-w-52">
+												<p class="text-xs text-green-700">New authenticator secret created for {form.totpUserName}.</p>
+												<img src={form.totpQrDataUrl} alt="TOTP provisioning QR code" class="w-52 h-52 rounded-lg border border-line" />
+												<label class="block text-xs text-muted" for={`totp-secret-${row.id}`}>Secret</label>
+												<input id={`totp-secret-${row.id}`} readonly value={form.totpSecret} class="w-full rounded-lg border border-line px-2 py-1.5 font-mono text-xs" />
+												<label class="block text-xs text-muted" for={`totp-uri-${row.id}`}>Provisioning URI</label>
+												<input id={`totp-uri-${row.id}`} readonly value={form.totpUri} class="w-full rounded-lg border border-line px-2 py-1.5 font-mono text-xs" />
+												<button type="button" onclick={() => navigator.clipboard.writeText(form.totpUri)} class="text-xs text-green-700 hover:underline">Copy provisioning URI</button>
+											</div>
+										{/if}
+									</td>
+									<td class="p-3 text-xs text-muted">{fmt(row.createdAt)}</td>
+								</tr>
+							{:else}
+								<tr><td colspan="5" class="p-6 text-center text-muted">No users found.</td></tr>
+							{/each}
+						</tbody>
+					</table>
+					{#if form?.editOk}
+						<p class="p-4 text-sm text-green-700">User details updated.</p>
+					{:else if form?.editError}
+						<p class="p-4 text-sm text-red-700">{form.editError}</p>
+					{:else if form?.totpError}
+						<p class="p-4 text-sm text-red-700">{form.totpError}</p>
+					{/if}
+				</Card>
+			</div>
 		{:else if tab === 'reports'}
 			<div class="grid lg:grid-cols-3 gap-6">
 				<Card class="p-6 lg:col-span-1 h-fit">
