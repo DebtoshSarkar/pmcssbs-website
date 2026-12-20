@@ -1,8 +1,10 @@
 ﻿import { createClient } from "@libsql/client";
+import { DATABASE_AUTH_TOKEN, DATABASE_URL } from "$app/env/private";
 
-const databaseUrl = "file:local.db"; // from .env DATABASE_URL
-
-const client = createClient({ url: databaseUrl });
+const client = createClient({
+	url: DATABASE_URL,
+	authToken: DATABASE_AUTH_TOKEN || undefined
+});
 
 export async function ensureDb() {
 	await client.execute(`
