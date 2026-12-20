@@ -2,6 +2,7 @@
 	import { t } from '#lib/stores/index.svelte.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
+	import AppIcon from '#lib/components/ui/AppIcon.svelte';
 	import { fade } from 'svelte/transition';
 </script>
 
@@ -37,22 +38,22 @@
 				<div class="relative bg-white rounded-3xl border border-line shadow-sm p-8 md:p-10">
 					<div class="grid grid-cols-2 gap-4">
 						<div class="rounded-2xl bg-green-50 border border-green-100 p-5">
-							<div class="text-3xl mb-3">🎓</div>
+							<AppIcon name="graduation-cap" size={32} class="mb-3 text-green-700" />
 							<p class="font-semibold text-deep">School</p>
 							<p class="text-sm text-muted mt-1">Quality education for children</p>
 						</div>
 						<div class="rounded-2xl bg-amber-50 border border-amber-100 p-5">
-							<div class="text-3xl mb-3">🐄</div>
+							<AppIcon name="cow" size={32} class="mb-3 text-amber-700" />
 							<p class="font-semibold text-deep">Gaushala</p>
 							<p class="text-sm text-muted mt-1">Care & sustainable products</p>
 						</div>
 						<div class="rounded-2xl bg-amber-50 border border-amber-100 p-5">
-							<div class="text-3xl mb-3">🌿</div>
+							<AppIcon name="leaf" size={32} class="mb-3 text-green-700" />
 							<p class="font-semibold text-deep">Organic</p>
 							<p class="text-sm text-muted mt-1">Herbal & natural farming</p>
 						</div>
 						<div class="rounded-2xl bg-green-50 border border-green-100 p-5">
-							<div class="text-3xl mb-3">🤝</div>
+							<AppIcon name="handshake" size={32} class="mb-3 text-amber-700" />
 							<p class="font-semibold text-deep">Community</p>
 							<p class="text-sm text-muted mt-1">Service & social welfare</p>
 						</div>

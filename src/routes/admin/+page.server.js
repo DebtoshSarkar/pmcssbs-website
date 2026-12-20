@@ -137,20 +137,23 @@ export const actions = {
 			return fail(400, { onboardError: 'Password must be at least 8 characters.' });
 		}
 
-		const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
-		if (existing.length > 0) {
+		const inserted = await db
+			.insert(users)
+			.values({
+				name,
+				email,
+				role,
+				passwordHash: hashPassword(password),
+				active: true,
+				totpEnabled: false,
+				totpSecret: ""
+			})
+			.onConflictDoNothing({ target: users.email })
+			.returning({ id: users.id });
+
+		if (inserted.length === 0) {
 			return fail(409, { onboardError: 'A user with this email already exists.' });
 		}
-
-		await db.insert(users).values({
-			name,
-			email,
-			role,
-			passwordHash: hashPassword(password),
-			active: true,
-			totpEnabled: false,
-			totpSecret: ""
-		});
 
 		return { onboardOk: true, onboardRole: getRoleLabel(role) };
 	},

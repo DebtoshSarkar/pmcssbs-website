@@ -1,23 +1,24 @@
 <script>
 	import { locale, t } from '#lib/stores/index.svelte.js';
 	import Card from '#lib/components/ui/Card.svelte';
+	import AppIcon from '#lib/components/ui/AppIcon.svelte';
 	import { crossfade } from 'svelte/transition';
 
 	const [send, receive] = crossfade({ duration: 300 });
 
 	const features = [
 		{
-			emoji: '🎓',
+			icon: 'graduation-cap',
 			titleKey: 'eduCardTitle',
 			textKey: 'eduCardText'
 		},
 		{
-			emoji: '🐄',
+			icon: 'cow',
 			titleKey: 'gosalaCardTitle',
 			textKey: 'gosalaCardText'
 		},
 		{
-			emoji: '🌿',
+			icon: 'leaf',
 			titleKey: 'agriCardTitle',
 			textKey: 'agriCardText'
 		}
@@ -36,7 +37,7 @@
 				<div in:receive={{ key: i }} out:send class="h-full flex flex-col group">
 					<Card class="h-full">
 						<div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center text-green-700 text-2xl mb-4 group-hover:scale-110 transition-transform">
-							{feature.emoji}
+							<AppIcon name={feature.icon} size={26} />
 						</div>
 						<h3 class="text-lg font-bold text-deep mb-3">{t(feature.titleKey)}</h3>
 						<p class="text-muted leading-relaxed flex-1">{t(feature.textKey)}</p>

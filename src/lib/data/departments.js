@@ -4,7 +4,6 @@
 export const DEPARTMENTS = [
 	{
 		id: 'school',
-		emoji: '🎓',
 		icon: 'graduation-cap',
 		title: { bn: 'স্কুল', en: 'School', hi: 'स्कूल' },
 		text: {
@@ -15,7 +14,6 @@ export const DEPARTMENTS = [
 	},
 	{
 		id: 'community',
-		emoji: '🤝',
 		icon: 'handshake',
 		title: { bn: 'समितির সেবামূলক কাজ', en: 'Community Service', hi: 'सामुदायिक सेवा' },
 		text: {
@@ -26,7 +24,6 @@ export const DEPARTMENTS = [
 	},
 	{
 		id: 'gosala',
-		emoji: '🐄',
 		icon: 'cow',
 		title: { bn: 'গোশালা', en: 'Gaushala', hi: 'गौशाला' },
 		text: {
@@ -37,7 +34,6 @@ export const DEPARTMENTS = [
 	},
 	{
 		id: 'agriculture',
-		emoji: '🌿',
 		icon: 'leaf',
 		title: { bn: 'কৃষি ও ভেষজ বাগান', en: 'Agriculture & Herbal Garden', hi: 'कृषि और हर्बल बगीचा' },
 		text: {
@@ -48,7 +44,6 @@ export const DEPARTMENTS = [
 	},
 	{
 		id: 'shop',
-		emoji: '🛍️',
 		icon: 'shopping-bag',
 		title: { bn: 'দোকান ও পণ্য বিক্রি', en: 'Shop & Product Sales', hi: 'दुकान और उत्पाद बिक्री' },
 		text: {
@@ -59,7 +54,6 @@ export const DEPARTMENTS = [
 	},
 	{
 		id: 'health',
-		emoji: '🩺',
 		icon: 'stethoscope',
 		title: { bn: 'স্বাস্থ্য শিবिर', en: 'Health Camp', hi: 'स्वास्थ्य शिविर' },
 		text: {
@@ -70,7 +64,6 @@ export const DEPARTMENTS = [
 	},
 	{
 		id: 'eye',
-		emoji: '👁️',
 		icon: 'eye',
 		title: { bn: 'চক্ষু পরীক্ষা ও রোগী নথিভুক্তকরণ', en: 'Eye Examination & Patient Records', hi: 'नेत्र परीक्षण और रोगी रिकॉर्ड' },
 		text: {

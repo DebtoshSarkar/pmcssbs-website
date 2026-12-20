@@ -4,7 +4,7 @@
 export const PRODUCTS = [
 	{
 		id: 'vermicompost',
-		emoji: '🌱',
+		icon: 'sprout',
 		title: { bn: 'ভার্মি কম্পোস্ট', en: 'Vermicompost', hi: 'केंचुआ खाद' },
 		description: {
 			bn: 'জৈব সার — প্যাকেটের ওজন ও দাম নিশ্চিত করে অর্ডার করুন।',
@@ -17,7 +17,7 @@ export const PRODUCTS = [
 	},
 	{
 		id: 'liquid-manure',
-		emoji: '💧',
+		icon: 'droplet',
 		title: { bn: 'তরল জৈব সার', en: 'Liquid Organic Manure', hi: 'तरल जैविक खाद' },
 		description: {
 			bn: 'বাগান ও কৃষিকাজের জন্য জৈব উপকরণ।',
@@ -30,7 +30,7 @@ export const PRODUCTS = [
 	},
 	{
 		id: 'dung-products',
-		emoji: '🐄',
+		icon: 'cow',
 		title: { bn: 'গোবরের তৈরি সামগ্রী', en: 'Dung-Based Products', hi: 'गोबर से बने उत्पाद' },
 		description: {
 			bn: 'গোবরের উপযোগী সামগ্রী ও হস্তশিল্প।',
@@ -43,7 +43,7 @@ export const PRODUCTS = [
 	},
 	{
 		id: 'herbal-saplings',
-		emoji: '🪴',
+		icon: 'sprout',
 		title: { bn: 'ভেষজ চারা', en: 'Herbal Saplings', hi: 'हर्बल पौधे' },
 		description: {
 			bn: 'বাড়ির বাগান ও ভেষজ বাগানের জন্য চারা।',
@@ -56,7 +56,7 @@ export const PRODUCTS = [
 	},
 	{
 		id: 'natural-cleaner',
-		emoji: '🧼',
+		icon: 'soap',
 		title: { bn: 'প্রাকৃতিক পরিষ্কারক সামগ্রী', en: 'Natural Cleaning Products', hi: 'प्राकृतिक सफाई उत्पाद' },
 		description: {
 			bn: 'উপলব্ধ পণ্যের বিবরণ ও ব্যবহারবিধি জেনে নিন।',
@@ -69,7 +69,7 @@ export const PRODUCTS = [
 	},
 	{
 		id: 'gaushala-products',
-		emoji: '🥛',
+		icon: 'milk',
 		title: { bn: 'গোশালার পণ্য', en: 'Gaushala Products', hi: 'गौशाला उत्पाद' },
 		description: {
 			bn: 'দুধ ও অন্যান্য পণ্যের দৈনিক প্রাপ্যতা নিশ্চিত করে অর্ডার করুন।',

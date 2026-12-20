@@ -3,6 +3,7 @@
 	import { PRODUCTS } from '#lib/data/products.js';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
+	import AppIcon from '#lib/components/ui/AppIcon.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import { fly } from 'svelte/transition';
@@ -65,7 +66,7 @@
 				<div in:fly={{ y: 20, duration: 300 }}>
 					<Card class="group flex flex-col h-full hover:border-green-200 transition-all">
 						<div class="w-16 h-16 rounded-2xl bg-green-50 flex items-center justify-center text-3xl mb-4 group-hover:rotate-12 transition-transform">
-							{product.emoji}
+							<AppIcon name={product.icon} size={30} class="text-green-700" />
 						</div>
 						<h3 class="text-lg font-bold text-deep mb-2">{product.title[locale.value] || product.title.bn}</h3>
 						<p class="text-sm text-muted mb-4 flex-1">
